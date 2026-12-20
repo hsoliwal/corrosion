@@ -1,3 +1,43 @@
+# Start here: M3 and MOP in one page (owner, 2026-12-20)
+<!-- MOP-SIMPLE-CORE-PREAMBLE-2026-12-20-1 -->
+<!-- MOP-ONE-SCOPE-PER-LLM-PASS-2026-12-20-1 -->
+<!-- MOP-STUB-LOG-FILL-2026-12-20-1 -->
+<!-- MOP-LOCAL-CHROME-LLM-2026-12-20-1 -->
+<!-- MOP-EASE-RECORD-2026-12-20-1 -->
+
+Everything else in this file is detail. The work itself is one loop:
+
+1. **Pick one unit:** a file, package, module, project or recipe, at a pinned revision. One LLM
+   pass works on one unit, never more.
+2. **Pack it:** the unit's bytes and hashes, its parent's public contract, the rules that apply,
+   the gates, and earlier evidence for the same input.
+3. **Run one pass:** an existing recipe first, the local Chrome model next, a larger model only for
+   what is left. A model answer is a candidate, never a verdict. New code and refactoring: a
+   recipe scaffolds stubs that log every call and state WHAT the method does, HOW, WHY, IN, OUT,
+   EFFECTS, COST and EXAMPLES; a driver runs them; each body is synthesized from that description
+   and its logged examples, one method per pass, and enters the source only through a recipe.
+4. **Gate it:** diff, lint, compile, tests, runtime, in that order, never failing fast (Maven
+   `-fae`). Each result is PASS, FAIL or NOT_RUN, and NOT_RUN is never PASS.
+5. **Record it:** keep the result; the same input and pass is reused, not rerun. Summarize logs
+   cheapest first: compiler codes, CAESAR goal classes, regex rules, Luhn ranking, then a model.
+6. **Widen** to the parent unit only when every child passed. The same hand edit in more than two
+   units becomes a tested recipe, and a bug found later is fixed in that recipe with a JUnit.
+
+Agents: one session commits; each helper prepares one unit's candidate and never commits.
+How many model sessions and worker threads run at once comes from the measured CPU, RAM, GPU
+and VRAM, never from a fixed number.
+Kept easy on purpose: each way M3 was made easy for LLMs is recorded with its reason. Later edits
+may add to that record, never remove from it without the owner's dated decision, and this page
+stays first in this file and under 40 lines.
+
+The full rules are the owner invariants SYNEXIA-MOP-SIMPLE-CORE-1,
+SYNEXIA-MOP-ONE-SCOPE-PER-LLM-PASS-1, SYNEXIA-MOP-STUB-LOG-FILL-1 and
+SYNEXIA-MOP-LOCAL-CHROME-LLM-1. They are kept, with the loop's tool `tools/mop/mop.py` and the
+record of how M3 was made easy, in the owner's private Synexia convergence workspace. This
+repository's own rules, licences and history stay in force. Never rebase or force-push the
+default branch, and licensing is the owner's call. This page is a policy record, not evidence
+that any code here has been processed or verified.
+
 # Repository agent instructions
 
 
