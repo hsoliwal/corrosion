@@ -94,3 +94,13 @@ LDD is mandatory for new development, repair, atomization and patternization, in
 
 This invariant governs implementation and documentation; it does not supersede stricter safety, privacy, licensing, repository-specific constraints or required approval gates.
 <!-- END SYNEXIA-LDD-INVARIANT-1 -->
+
+## M3-MOP-BUGFIX-1
+
+Apply this rule to every bug in this project and its subprojects. Keep stricter local rules in force.
+
+1. Give the prompt, TODO or FAQ a stable ID. Pin the source, expected contract and smallest failing example. Reproduce the failure before editing code.
+2. Use M3 and typed MOP packets to trace the affected files, imports, callers, callees and effects. Use compiler or AST evidence for meaning. Run CPU tools first, including Luhn, Sumy and CPULLM where available. Treat summaries as leads and send only unresolved, redacted questions to a model.
+3. Use log-driven scaffolding to track entry, exit and failure down to the affected atom. Preserve working behavior, public contracts, diagnostics and tests. Keep stubs isolated. Repair repeated defects through a tested recipe and check that a second pass changes nothing.
+4. Replay the failing example and affected dependents. Verify each level back up through the project. Record diff, lint, compile, test and runtime results separately. Keep failed, skipped and unrun gates visible. Reopen dependent documentation and tests when a contract changes.
+5. Record source, tool and configuration identities, outcomes and remaining work. Refine the recipe using retained counterexamples. Deposit permitted changes, tests and evidence in GitHub and the authorized Google Drive location. Keep private evidence out of public repositories.
