@@ -12,10 +12,10 @@ Everything else in this file is detail. The work itself is one loop:
 2. **Pack it:** the unit's bytes and hashes, its parent's public contract, the rules that apply,
    the gates, and earlier evidence for the same input.
 3. **Run one pass:** an existing recipe first, the local Chrome model next, a larger model only for
-   what is left. A model answer is only a candidate; the gates decide. New code and refactoring: a
-   recipe scaffolds stubs that log every call and state WHAT the method does, HOW, WHY, IN, OUT,
-   EFFECTS, COST and EXAMPLES; a driver runs them; each body is synthesized from that description
-   and its logged examples, one method per pass, and enters the source only through a recipe.
+   what is left. A model answer is only a candidate; the gates decide. New code/refactoring/bugs:
+   recipe-scaffold missing call-logging stubs or test-only debug probes: WHAT, HOW, WHY, IN, OUT,
+   EFFECTS, COST and EXAMPLES. Driver runs them; reproduce red, drill down to first divergence;
+   fill/fix one method or file from logs through a recipe. Unresolved stubs HOLD, never fake success.
 4. **Gate it:** a gate that did not run, for any reason (not configured, skipped, no runner), has
    the result NOT_RUN: never FAIL, never PASS. Other results are PASS or FAIL. Run diff, lint,
    compile, tests, runtime, in that order, never failing fast (Maven `-fae`).
