@@ -112,3 +112,16 @@ This invariant governs implementation and documentation; it does not supersede s
 ## Mandatory M3-DCD-LDD-1 — donor-first logging and scaffolding
 All bugs, documents, enhancements, proposals, tests, refactors and modules: pin contracts, search and compare existing licensed donor implementations/recipes before coding (reuse > compose > bridge > adapt > fork > typed gap). Apply M3/MOP, FAQDD, SYNEXIA-LDD, CPU-first parser/AST/knowledge compiler and Luhn/Sumy summaries; bounded untrusted CpuLLM only for residual. Drill Project>Module>Package>Class>Method>imports/caller/callee; scaffold typed WHAT/HOW/WHY/IN/OUT/EFFECTS/COST/EXAMPLES stubs and deterministic reproducer. Add scoped redacted structured debug logs with spans, correlation, contract/hash, branch/outcome/elapsed and next gate; compare good/bad traces and repair earliest violation, not by logging alone. Keep independent diff/lint/compile/tests/runtime/license/privacy verification, NOT_RUN != PASS; retain stricter nested AGENTS and upstream behavior. Maven-first, OpenAPI only for established HTTP bindings. Independently refine reusable recipes, record source-pinned evidence and deposit permitted work to GitHub and Drive; no archive or secrets. Policy presence != execution proof.
 <!-- /M3-DCD-LDD-1:2026-12-26 -->
+
+<!-- MOP-RDE-1 -->
+## MOP-RDE-1 · Recursive design and verification
+
+For each work item, including repairs, proposals, documentation and tests, apply these four steps at the smallest affected scope. Keep the record proportional to the change.
+
+1. Discover the requirement, actor, nouns, verbs, constraints, source revision, open questions and acceptance conditions.
+2. Structure the high-level design. Identify owners, services, interfaces, trust boundaries and affected callers.
+3. Realize the detailed design. Check existing libraries, donors and recipes before adding code. Record the selected stack, middleware, algorithm, provenance, license and compatibility gaps. Preserve existing contracts.
+4. Validate with positive and negative cases. Trace intent down to the changed unit and evidence back to its consumers. Record diff, lint, compile, tests and runtime results separately. Distinguish PASS, FAIL, HOLD, NOT_RUN and NOT_COVERED. Treat summaries and model suggestions as candidates.
+
+Turn each unresolved, contradicted or withdrawn FAQ into a source-linked requirement for the next pass. Recheck affected dependents until no new questions arise. A stable list can still have open work. Respect stricter local rules, privacy, licensing and approval requirements. This guidance grants no access or release authority.
+<!-- /MOP-RDE-1 -->
