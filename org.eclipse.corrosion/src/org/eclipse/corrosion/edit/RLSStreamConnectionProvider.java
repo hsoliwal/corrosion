@@ -13,14 +13,13 @@
 package org.eclipse.corrosion.edit;
 
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.text.MessageFormat;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -102,7 +101,7 @@ public class RLSStreamConnectionProvider implements StreamConnectionProvider {
 		final Map<String, Object> initializationOptions = new HashMap<>();
 		final Map<String, Object> rustInitializationSettings = new HashMap<>();
 		rustInitializationSettings.put("clippy_preference", "on"); //$NON-NLS-1$//$NON-NLS-2$
-		initializationOptions.put("settings", Collections.singletonMap("rust", rustInitializationSettings)); //$NON-NLS-1$ //$NON-NLS-2$
+		initializationOptions.put("settings", Map.of("rust", rustInitializationSettings)); //$NON-NLS-1$ //$NON-NLS-2$
 		initializationOptions.put("cmdRun", true); //$NON-NLS-1$
 		return initializationOptions;
 	}
@@ -112,9 +111,9 @@ public class RLSStreamConnectionProvider implements StreamConnectionProvider {
 		final File settingsFile = RustManager.getLanguageServerConfiguration();
 		if (settingsFile != null) {
 			final Gson gson = new Gson();
-			try (JsonReader reader = new JsonReader(new FileReader(settingsFile))) {
+			try (JsonReader reader = new JsonReader(Files.newBufferedReader(settingsFile.toPath()))) {
 				return gson.fromJson(reader, HashMap.class);
-			} catch (FileNotFoundException e) {
+			} catch (NoSuchFileException _) {
 				CorrosionPlugin.getDefault().getLog().log(Status.info(MessageFormat
 						.format(Messages.RLSStreamConnectionProvider_rlsConfigurationNotFound, settingsFile)));
 			} catch (Throwable e) {

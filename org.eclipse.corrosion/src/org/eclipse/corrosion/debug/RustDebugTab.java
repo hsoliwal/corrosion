@@ -13,6 +13,7 @@
  *******************************************************************************/
 package org.eclipse.corrosion.debug;
 
+import org.eclipse.corrosion.launch.RustLaunchDelegateTools;
 import static org.eclipse.corrosion.debug.DebugUtil.getDefaultExecutablePath;
 
 import org.eclipse.cdt.debug.core.ICDTLaunchConfigurationConstants;
@@ -46,7 +47,7 @@ public class RustDebugTab extends AbstractLaunchConfigurationTab {
 	@Override
 	public void performApply(ILaunchConfigurationWorkingCopy configuration) {
 		configuration.setAttribute(RustDebugDelegate.BUILD_COMMAND_ATTRIBUTE, buildInput.getValue());
-		configuration.setAttribute(ICDTLaunchConfigurationConstants.ATTR_PROJECT_NAME, projectInput.getValue());
+		RustLaunchDelegateTools.setProject(configuration, projectInput.getValue());
 		configuration.setAttribute(ICDTLaunchConfigurationConstants.ATTR_PROGRAM_NAME, executableInput.getValue());
 		setDirty(false);
 	}
@@ -58,7 +59,7 @@ public class RustDebugTab extends AbstractLaunchConfigurationTab {
 		GridLayoutFactory.swtDefaults().numColumns(4).applyTo(container);
 		container.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 
-		projectInput = new InputComponent(container, Messages.LaunchUI_project, result -> {
+		projectInput = new InputComponent(container, Messages.LaunchUI_project, _ -> {
 			setDirty(true);
 			setProject(projectInput.getValue());
 			updateLaunchConfigurationDialog();
@@ -66,7 +67,7 @@ public class RustDebugTab extends AbstractLaunchConfigurationTab {
 		projectInput.createComponent();
 		projectInput.createProjectSelection();
 
-		ModifyListener updateListener = result -> {
+		ModifyListener updateListener = _ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		};
@@ -95,7 +96,7 @@ public class RustDebugTab extends AbstractLaunchConfigurationTab {
 	@Override
 	public void setDefaults(ILaunchConfigurationWorkingCopy configuration) {
 		configuration.setAttribute(RustDebugDelegate.BUILD_COMMAND_ATTRIBUTE, "build"); //$NON-NLS-1$
-		configuration.setAttribute(ICDTLaunchConfigurationConstants.ATTR_PROJECT_NAME, ""); //$NON-NLS-1$
+		RustLaunchDelegateTools.setProject(configuration, ""); //$NON-NLS-1$
 		configuration.setAttribute(ICDTLaunchConfigurationConstants.ATTR_PROGRAM_NAME, ""); //$NON-NLS-1$
 	}
 
@@ -103,19 +104,19 @@ public class RustDebugTab extends AbstractLaunchConfigurationTab {
 	public void initializeFrom(ILaunchConfiguration configuration) {
 		try {
 			projectInput.setValue(configuration.getAttribute(ICDTLaunchConfigurationConstants.ATTR_PROJECT_NAME, "")); //$NON-NLS-1$
-		} catch (CoreException ce) {
+		} catch (CoreException _) {
 			projectInput.setValue(""); //$NON-NLS-1$
 		}
 		setProject(projectInput.getValue());
 		try {
 			buildInput.setValue(configuration.getAttribute(RustDebugDelegate.BUILD_COMMAND_ATTRIBUTE, "build")); //$NON-NLS-1$
-		} catch (CoreException ce) {
+		} catch (CoreException _) {
 			buildInput.setValue("build"); //$NON-NLS-1$
 		}
 		try {
 			executableInput
 					.setValue(configuration.getAttribute(ICDTLaunchConfigurationConstants.ATTR_PROGRAM_NAME, "")); //$NON-NLS-1$
-		} catch (CoreException ce) {
+		} catch (CoreException _) {
 			executableInput.setValue(""); //$NON-NLS-1$
 		}
 		executableInput.updateSelection(executableInput.getValue().equals(getDefaultExecutablePath(project)));

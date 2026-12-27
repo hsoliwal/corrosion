@@ -13,15 +13,14 @@
 package org.eclipse.corrosion.wizards.export;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
+import org.eclipse.core.runtime.Adapters;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.Status;
-import org.eclipse.core.runtime.jobs.IJobChangeEvent;
-import org.eclipse.core.runtime.jobs.JobChangeAdapter;
+import org.eclipse.core.runtime.jobs.IJobChangeListener;
 import org.eclipse.corrosion.CommandJob;
 import org.eclipse.corrosion.CorrosionPlugin;
 import org.eclipse.corrosion.Messages;
@@ -43,13 +42,13 @@ public class CargoExportWizard extends Wizard implements IExportWizard {
 	public void init(IWorkbench workbench, IStructuredSelection selection) {
 		setWindowTitle(Messages.CargoExportWizard_title);
 
-		Iterator<?> selectionIterator = selection.iterator();
 		IProject project = null;
-
-		while (selectionIterator.hasNext() && project == null) {
-			IResource resource = (IResource) selectionIterator.next();
-			if (resource.getProject().getFile("Cargo.toml").exists()) { //$NON-NLS-1$
-				project = resource.getProject();
+		for (Object element : selection) {
+			IResource resource = Adapters.adapt(element, IResource.class);
+			IProject candidate = resource != null ? resource.getProject() : null;
+			if (candidate != null && candidate.getFile("Cargo.toml").exists()) { //$NON-NLS-1$
+				project = candidate;
+				break;
 			}
 		}
 		wizardPage = new CargoExportWizardPage(project);
@@ -92,18 +91,15 @@ public class CargoExportWizard extends Wizard implements IExportWizard {
 				Messages.CargoExportWizard_cannotCreateProject, Messages.CargoExportWizard_cannotCreateProject_details,
 				0);
 		packageCommandJob.setUser(true);
-		packageCommandJob.addJobChangeListener(new JobChangeAdapter() {
-			@Override
-			public void done(final IJobChangeEvent event) {
-				if (event.getResult() == Status.OK_STATUS) {
-					try {
-						project.refreshLocal(IResource.DEPTH_INFINITE, null);
-					} catch (CoreException e) {
-						CorrosionPlugin.logError(e);
-					}
+		packageCommandJob.addJobChangeListener(IJobChangeListener.onDone(event -> {
+			if (event.getResult() == Status.OK_STATUS) {
+				try {
+					project.refreshLocal(IResource.DEPTH_INFINITE, null);
+				} catch (CoreException e) {
+					CorrosionPlugin.logError(e);
 				}
 			}
-		});
+		}));
 		packageCommandJob.schedule();
 		return true;
 	}

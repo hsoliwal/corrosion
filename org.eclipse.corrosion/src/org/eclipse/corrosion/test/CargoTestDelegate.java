@@ -19,7 +19,6 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -206,7 +205,7 @@ public class CargoTestDelegate extends LaunchConfigurationDelegate implements IL
 				throw e;
 			}
 			// A job and not the common pool, because the debug run can take hours
-			Job.createSystem("Debug Cargo tests", jobMonitor -> { //$NON-NLS-1$
+			Job.createSystem("Debug Cargo tests", _ -> { //$NON-NLS-1$
 				try {
 					debugTests(configuration, launch, debugRun, finalProject, build, buildCommand,
 							finalWorkingDirectory, env);
@@ -245,7 +244,7 @@ public class CargoTestDelegate extends LaunchConfigurationDelegate implements IL
 		ILaunchConfigurationWorkingCopy configWC = config.getWorkingCopy();
 		new ConfigureViewerSupport(CARGO_UNITTEST_VIEW_SUPPORT_ID).apply(configWC);
 		if (configWC.getAttribute(ILaunchManager.ATTR_ENVIRONMENT_VARIABLES, (Map<String, String>) null) == null) {
-			configWC.setAttribute(ILaunchManager.ATTR_ENVIRONMENT_VARIABLES, Collections.emptyMap());
+			configWC.setAttribute(ILaunchManager.ATTR_ENVIRONMENT_VARIABLES, Map.of());
 		}
 		// consider setting CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER and so on in
 		// debug mode with a good launch command to make the process
@@ -331,7 +330,7 @@ public class CargoTestDelegate extends LaunchConfigurationDelegate implements IL
 					Thread.sleep(100);
 				}
 			}
-		} catch (InterruptedException e) {
+		} catch (InterruptedException _) {
 			Thread.currentThread().interrupt();
 		} finally {
 			DebuggedTestPrograms.done(launch);
@@ -524,7 +523,7 @@ public class CargoTestDelegate extends LaunchConfigurationDelegate implements IL
 				}
 			}
 			return new TestProgram(executable, directory, target);
-		} catch (RuntimeException e) {
+		} catch (RuntimeException _) {
 			return null; // not JSON
 		}
 	}
@@ -556,7 +555,7 @@ public class CargoTestDelegate extends LaunchConfigurationDelegate implements IL
 		}
 		String directory = program.directory() != null ? program.directory() : project.getLocation().toString();
 		wc.setAttribute(IDebugUIConstants.ATTR_PRIVATE, true);
-		wc.setAttribute(ICDTLaunchConfigurationConstants.ATTR_PROJECT_NAME, project.getName());
+		RustLaunchDelegateTools.setProject(wc, project.getName());
 		wc.setAttribute(ICDTLaunchConfigurationConstants.ATTR_PROGRAM_NAME, program.executable());
 		wc.setAttribute(ICDTLaunchConfigurationConstants.ATTR_PROGRAM_ARGUMENTS, programArguments);
 		wc.setAttribute(ICDTLaunchConfigurationConstants.ATTR_WORKING_DIRECTORY, directory);
@@ -565,18 +564,30 @@ public class CargoTestDelegate extends LaunchConfigurationDelegate implements IL
 		wc.setAttribute(ICDTLaunchConfigurationConstants.ATTR_DEBUGGER_STOP_AT_MAIN, false);
 		wc.setAttribute(IGDBLaunchConfigurationConstants.ATTR_DEBUG_NAME, RustManager.getDefaultDebugger());
 		wc.setAttribute(ILaunchManager.ATTR_ENVIRONMENT_VARIABLES,
-				testConfiguration.getAttribute(ILaunchManager.ATTR_ENVIRONMENT_VARIABLES, Collections.emptyMap()));
+				testConfiguration.getAttribute(ILaunchManager.ATTR_ENVIRONMENT_VARIABLES, Map.of()));
 		wc.setAttribute(ILaunchManager.ATTR_APPEND_ENVIRONMENT_VARIABLES,
 				testConfiguration.getAttribute(ILaunchManager.ATTR_APPEND_ENVIRONMENT_VARIABLES, true));
 		return wc.doSave();
 	}
 
+	/**
+	 * Builds only the project of the launch and the projects it references, not
+	 * the whole workspace: Cargo builds the crate itself.
+	 */
+	@Override
+	protected IProject[] getBuildOrder(ILaunchConfiguration configuration, String mode) throws CoreException {
+		IProject project = RustLaunchDelegateTools.getProject(configuration);
+		if (project == null || !project.isAccessible()) {
+			return new IProject[0];
+		}
+		return computeReferencedBuildOrder(new IProject[] { project });
+	}
+
 	private static ILaunchConfiguration getLaunchConfiguration(IResource resource) throws CoreException {
 		ILaunchConfiguration launchConfiguration = RustLaunchDelegateTools
 				.getLaunchConfiguration(resource, CARGO_TEST_LAUNCH_CONFIG_TYPE_ID).getWorkingCopy();
-		if (launchConfiguration instanceof ILaunchConfigurationWorkingCopy) {
-			ILaunchConfigurationWorkingCopy wc = (ILaunchConfigurationWorkingCopy) launchConfiguration;
-			wc.setAttribute(RustLaunchDelegateTools.PROJECT_ATTRIBUTE, resource.getProject().getName());
+		if (launchConfiguration instanceof ILaunchConfigurationWorkingCopy wc) {
+			RustLaunchDelegateTools.setProject(wc, resource.getProject().getName());
 			new ConfigureViewerSupport(CARGO_UNITTEST_VIEW_SUPPORT_ID).apply(wc);
 		}
 		return launchConfiguration;
@@ -606,7 +617,7 @@ public class CargoTestDelegate extends LaunchConfigurationDelegate implements IL
 				.generateLaunchConfigurationName(project.getName() + " " + test.name().replace("::", ".")); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 		ILaunchConfigurationWorkingCopy wc = launchManager.getLaunchConfigurationType(CARGO_TEST_LAUNCH_CONFIG_TYPE_ID)
 				.newInstance(null, name);
-		wc.setAttribute(RustLaunchDelegateTools.PROJECT_ATTRIBUTE, project.getName());
+		RustLaunchDelegateTools.setProject(wc, project.getName());
 		wc.setAttribute(RustLaunchDelegateTools.OPTIONS_ATTRIBUTE, test.options());
 		wc.setAttribute(TEST_NAME_ATTRIBUTE, test.name());
 		wc.setAttribute(RustLaunchDelegateTools.ARGUMENTS_ATTRIBUTE, test.arguments());
