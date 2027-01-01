@@ -27,6 +27,7 @@ import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.corrosion.CorrosionPlugin;
 import org.eclipse.corrosion.Messages;
 import org.eclipse.corrosion.cargo.core.CargoTools;
+import org.eclipse.corrosion.launch.CargoBinaries;
 import org.eclipse.corrosion.launch.RustLaunchDelegateTools;
 import org.eclipse.debug.core.DebugPlugin;
 import org.eclipse.debug.core.ILaunch;
@@ -44,14 +45,14 @@ public class CargoRunDelegate extends LaunchConfigurationDelegate implements ILa
 
 	@Override
 	public ILaunchConfiguration[] getLaunchConfigurations(ISelection selection) {
-		return RustLaunchDelegateTools.findLaunchConfigurations(
+		return RustLaunchDelegateTools.findBinaryLaunchConfigurations(
 				RustLaunchDelegateTools.firstResourceFromSelection(selection), CARGO_RUN_LAUNCH_CONFIG_TYPE);
 	}
 
 	@Override
 	public ILaunchConfiguration[] getLaunchConfigurations(IEditorPart editor) {
-		return RustLaunchDelegateTools.findLaunchConfigurations(RustLaunchDelegateTools.resourceFromEditor(editor),
-				CARGO_RUN_LAUNCH_CONFIG_TYPE);
+		return RustLaunchDelegateTools.findBinaryLaunchConfigurations(
+				RustLaunchDelegateTools.resourceFromEditor(editor), CARGO_RUN_LAUNCH_CONFIG_TYPE);
 	}
 
 	@Override
@@ -155,11 +156,32 @@ public class CargoRunDelegate extends LaunchConfigurationDelegate implements ILa
 		}
 	}
 
+	/**
+	 * Builds only the project of the launch and the projects it references, not the
+	 * whole workspace: Cargo builds the crate itself.
+	 */
+	@Override
+	protected IProject[] getBuildOrder(ILaunchConfiguration configuration, String mode) throws CoreException {
+		IProject project = RustLaunchDelegateTools.getProject(configuration);
+		if (project == null || !project.isAccessible()) {
+			return new IProject[0];
+		}
+		return computeReferencedBuildOrder(new IProject[] { project });
+	}
+
+	/**
+	 * In a package with several binaries, the main file of a binary gives the
+	 * configuration of that binary: "cargo run" cannot select one itself.
+	 */
 	private static ILaunchConfiguration getLaunchConfiguration(IResource resource) {
+		String binary = CargoBinaries.binaryOfWithProgress(resource);
 		ILaunchConfiguration launchConfiguration = RustLaunchDelegateTools.getLaunchConfiguration(resource,
-				CARGO_RUN_LAUNCH_CONFIG_TYPE);
+				CARGO_RUN_LAUNCH_CONFIG_TYPE, binary);
 		if (launchConfiguration instanceof ILaunchConfigurationWorkingCopy wc) {
-			wc.setAttribute(RustLaunchDelegateTools.PROJECT_ATTRIBUTE, resource.getProject().getName());
+			RustLaunchDelegateTools.setProject(wc, resource.getProject().getName());
+			if (binary != null) {
+				wc.setAttribute(RustLaunchDelegateTools.OPTIONS_ATTRIBUTE, "--bin " + binary); //$NON-NLS-1$
+			}
 		}
 		return launchConfiguration;
 	}

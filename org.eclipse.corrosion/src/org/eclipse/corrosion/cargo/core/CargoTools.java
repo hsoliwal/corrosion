@@ -15,9 +15,8 @@ package org.eclipse.corrosion.cargo.core;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import org.eclipse.core.resources.IProject;
@@ -41,7 +40,7 @@ public class CargoTools {
 	public static List<CLIOption> getOptions(String subCommand) {
 		try {
 			Process process = CorrosionPlugin.getProcessForCommand(getCargoCommand(), subCommand, "--help"); //$NON-NLS-1$
-			try (BufferedReader in = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+			try (BufferedReader in = process.inputReader(StandardCharsets.UTF_8)) {
 				String line = in.readLine();
 				while (line != null) {
 					if ("options:".equalsIgnoreCase(line)) { //$NON-NLS-1$
@@ -50,7 +49,7 @@ public class CargoTools {
 					line = in.readLine();
 				}
 				if (line == null) {
-					return Collections.emptyList();
+					return List.of();
 				}
 				List<CLIOption> options = new ArrayList<>();
 				List<String> currentOptionLines = new ArrayList<>();
@@ -74,8 +73,8 @@ public class CargoTools {
 				}
 				return options;
 			}
-		} catch (IOException e) {
-			return Collections.emptyList();
+		} catch (IOException _) {
+			return List.of();
 		}
 	}
 

@@ -22,6 +22,7 @@ public class Messages extends NLS {
 		NLS.initializeMessages(Messages.class.getPackage().getName() + ".messages", Messages.class); //$NON-NLS-1$
 	}
 
+	public static String CargoBinaries_findBinaries;
 	public static String CargoExportWizard_cannotCreateProject;
 	public static String CargoExportWizard_cannotCreateProject_details;
 	public static String CargoExportWizard_cannotPackageProject;
@@ -146,6 +147,7 @@ public class Messages extends NLS {
 	public static String NewCargoProjectWizardPage_browse;
 	public static String NewCargoProjectWizardPage_cannotCreateDirectory;
 	public static String NewCargoProjectWizardPage_cannotWriteInDirectory;
+	public static String NewCargoProjectWizardPage_cargoPackageExists;
 	public static String NewCargoProjectWizardPage_cannotCheckProjectName;
 	public static String NewCargoProjectWizardPage_checkProjectNameJob;
 	public static String NewCargoProjectWizardPage_cargoCommandNotFound;
